@@ -6,12 +6,13 @@ on:
       - main
 
 
-permissions:
-  contents: write # Needed to push changes back to the repository
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # Needed to push changes back to the repository
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
