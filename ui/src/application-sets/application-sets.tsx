@@ -14,6 +14,22 @@ import {SearchBar} from '../shared-components/search-bar';
 
 import './application-sets.scss';
 
+const ALLOWED_HOSTS: string[] = []; // ACTION REQUIRED: Add your allowed hosts before merging
+
+function isSafeExternalUrl(url: string, allowedHosts: string[]) {
+    if (!url) return false;
+    try {
+        var parsed = new URL(String(url).replace(/[\t\n\r]/g, ''));
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+        return allowedHosts.some(function (h) {
+            return parsed.hostname === h || parsed.hostname.endsWith('.' + h);
+        });
+    } catch (e) {
+        return false;
+    }
+}
+
+
 const getStatusInfo = (appSet: ApplicationSet) => {
     const resources = appSet.status?.resources || [];
     
@@ -281,7 +297,9 @@ export const ApplicationSets = () => {
                                     onClick={e => {
                                         e.preventDefault();
                                         e.stopPropagation();
-                                        window.open(source.repoURL, '_blank');
+                                        if (isSafeExternalUrl(source.repoURL, ALLOWED_HOSTS)) {
+                                            window.open(source.repoURL, '_blank');
+                                        }
                                     }}>
                                     {source.repoURL?.substring(source.repoURL.lastIndexOf('/') + 1) || source.repoURL}
                                 </a>
@@ -304,7 +322,9 @@ export const ApplicationSets = () => {
                                             onClick={e => {
                                                 e.preventDefault();
                                                 e.stopPropagation();
-                                                window.open(`${source.repoURL}/tree/${source.targetRevision}`, '_blank');
+                                                if (isSafeExternalUrl(`${source.repoURL}/tree/${source.targetRevision}`, ALLOWED_HOSTS)) {
+                                                    window.open(`${source.repoURL}/tree/${source.targetRevision}`, '_blank');
+                                                }
                                             }}>
                                             {source.targetRevision}
                                         </a>
@@ -331,7 +351,9 @@ export const ApplicationSets = () => {
                                             onClick={e => {
                                                 e.preventDefault();
                                                 e.stopPropagation();
-                                                window.open(`${source.repoURL}/tree/${source.targetRevision}/${source.path}`, '_blank');
+                                                if (isSafeExternalUrl(`${source.repoURL}/tree/${source.targetRevision}/${source.path}`, ALLOWED_HOSTS)) {
+                                                    window.open(`${source.repoURL}/tree/${source.targetRevision}/${source.path}`, '_blank');
+                                                }
                                             }}>
                                             {source.path}
                                         </a>
