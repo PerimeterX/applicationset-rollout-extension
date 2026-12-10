@@ -1,6 +1,14 @@
 import * as React from 'react';
 import {createBrowserHistory, History} from 'history';
 
+function isSafeRedirectUrl(url: string): boolean {
+    if (!url) { return false; }
+    try {
+        const parsed = new URL(String(url).replace(/[\t\n\r]/g, ''), window.location.origin);
+        return parsed.origin === window.location.origin && (parsed.protocol === 'http:' || parsed.protocol === 'https:');
+    } catch (e) { return false; }
+}
+
 export class NavigationManager {
 
     public history: History;
@@ -36,7 +44,9 @@ export class NavigationManager {
         }
         options = options || {};
         if (options.event && (options.event.metaKey || options.event.ctrlKey || options.event.button === 1)) {
-            window.open(path, '_blank');
+            if (isSafeRedirectUrl(path)) {
+                window.open(path, '_blank');
+            }
         } else {
             if (options.replace) {
                 this.history.replace(path);
